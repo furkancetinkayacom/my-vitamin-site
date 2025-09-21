@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitamin ve Mineral Rehberi - Kan Testi Sonuçlarına Göre</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1><i class="fas fa-pills"></i> Vitamin ve Mineral Rehberi</h1>
+            <p class="subtitle">Kan testi sonuçlarınıza göre güvenli takviye kullanımı</p>
+            
+            <!-- Kullanıcı Giriş/Kayıt Butonları -->
+            <div class="user-actions">
+                <button class="btn btn-outline" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Giriş Yap
+                </button>
+                <button class="btn btn-primary" id="registerBtn">
+                    <i class="fas fa-user-plus"></i> Kayıt Ol
+                </button>
+                <div class="user-info" id="userInfo" style="display: none;">
+                    <span id="userName"></span>
+                    <button class="btn btn-outline" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Çıkış
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="warning-box">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p><strong>Önemli Uyarı:</strong> Bu rehber sadece bilgilendirme amaçlıdır. Ciddi sağlık sorunlarınız varsa mutlaka doktorunuza danışın. Kan testi sonuçlarınızı doktorunuzla paylaşın.</p>
+            </div>
+
+            <!-- Kan Tahlili Yükleme Bölümü -->
+            <div class="blood-test-section">
+                <div class="blood-test-card">
+                    <h2><i class="fas fa-file-medical"></i> Kan Tahlili Yükle</h2>
+                    <p>Hastanedeki kan tahlili sonucunuzu yükleyin, yapay zeka otomatik tarayıp önerilerde bulunsun!</p>
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>PDF, JPEG, PNG dosyalarınızı buraya sürükleyin</p>
+                        <input type="file" id="bloodTestFile" accept=".pdf,.jpg,.jpeg,.png" multiple style="display: none;">
+                        <button class="btn btn-primary" onclick="document.getElementById('bloodTestFile').click()">
+                            <i class="fas fa-upload"></i> Dosya Seç
+                        </button>
+                    </div>
+                    <div class="upload-progress" id="uploadProgress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress" id="progressBar"></div>
+                        </div>
+                        <p id="progressText">Yükleniyor...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="assessment-section">
+                <div class="assessment-card">
+                    <h2><i class="fas fa-user-md"></i> Kişisel Vitamin Değerlendirmesi</h2>
+                    <p>Kan testi sonuçlarınızı ve semptomlarınızı girerek size özel vitamin önerileri alın.</p>
+                    <button class="assessment-btn" id="startAssessment">
+                        <i class="fas fa-play"></i> Değerlendirmeye Başla
+                    </button>
+                </div>
+            </div>
+
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Vitamin veya mineral ara...">
+                <i class="fas fa-search"></i>
+            </div>
+
+            <div class="filter-container">
+                <button class="filter-btn active" data-filter="all">Tümü</button>
+                <button class="filter-btn" data-filter="vitamin">Vitaminler</button>
+                <button class="filter-btn" data-filter="mineral">Mineraller</button>
+                <button class="filter-btn" data-filter="omega">Omega-3</button>
+            </div>
+
+            <div class="vitamins-grid" id="vitaminsGrid">
+                <!-- Vitamin ve mineral kartları buraya eklenecek -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Giriş Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-sign-in-alt"></i> Giriş Yap</h2>
+                <span class="close" id="closeLoginModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>E-posta:</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Şifre:</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Giriş Yap</button>
+                </form>
+                <p>Hesabınız yok mu? <a href="#" id="showRegister">Kayıt olun</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kayıt Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Kayıt Ol</h2>
+                <span class="close" id="closeRegisterModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label>Ad Soyad:</label>
+                        <input type="text" id="registerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>E-posta:</label>
+                        <input type="email" id="registerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Şifre:</label>
+                        <input type="password" id="registerPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Şifre Tekrar:</label>
+                        <input type="password" id="registerPasswordConfirm" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Kayıt Ol</button>
+                </form>
+                <p>Zaten hesabınız var mı? <a href="#" id="showLogin">Giriş yapın</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment Modal -->
+    <div class="modal" id="assessmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-md"></i> Kişisel Vitamin Değerlendirmesi</h2>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                <div class="question-container" id="questionContainer">
+                    <!-- Sorular buraya dinamik olarak eklenecek -->
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="prevBtn" style="display: none;">
+                        <i class="fas fa-arrow-left"></i> Önceki
+                    </button>
+                    <button class="btn btn-primary" id="nextBtn">
+                        Sonraki <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <button class="btn btn-success" id="submitBtn" style="display: none;">
+                        <i class="fas fa-check"></i> Değerlendirmeyi Tamamla
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="modal" id="resultsModal">
+        <div class="modal-content results-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-chart-line"></i> Kişisel Vitamin Önerileriniz</h2>
+                <span class="close" id="closeResultsModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="results-container" id="resultsContainer">
+                    <!-- Sonuçlar buraya eklenecek -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kan Tahlili Sonuçları Modal -->
+    <div class="modal" id="bloodTestModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-medical"></i> Kan Tahlili Analizi</h2>
+                <span class="close" id="closeBloodTestModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="blood-test-results" id="bloodTestResults">
+                    <!-- Kan tahlili sonuçları buraya eklenecek -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Vitamin ve Mineral Rehberi. Tıbbi tavsiye değildir.</p>
+        </div>
+    </footer>
+
+    <script src="script-fixed.js"></script>
+    <script src="script-working.js"></script>
+</body>
+</html>

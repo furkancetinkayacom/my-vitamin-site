@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test</title>
+</head>
+<body>
+    <h1>JavaScript Test</h1>
+    <button id="testBtn">Test Butonu</button>
+    <div id="testDiv">Test Div</div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded');
+            const btn = document.getElementById('testBtn');
+            const div = document.getElementById('testDiv');
+            
+            if (btn) {
+                btn.addEventListener('click', function() {
+                    console.log('Button clicked!');
+                    div.innerHTML = 'Buton çalışıyor!';
+                });
+                console.log('Button listener added');
+            } else {
+                console.error('Button not found');
+            }
+        });
+    </script>
+</body>
+</html>

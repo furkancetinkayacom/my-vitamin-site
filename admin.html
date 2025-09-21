@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitamin Rehberi - Yönetim Paneli</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .admin-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .admin-section h2 {
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #38a169;
+        }
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c53030;
+        }
+        .question-item, .vitamin-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .question-item h4, .vitamin-item h4 {
+            margin: 0;
+            color: #2d3748;
+        }
+        .question-item p, .vitamin-item p {
+            margin: 0.5rem 0 0 0;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .json-editor {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            height: 400px;
+            overflow-y: auto;
+        }
+        .export-import {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h1><i class="fas fa-cog"></i> Vitamin Rehberi - Yönetim Paneli</h1>
+        
+        <div class="export-import">
+            <button class="btn btn-primary" onclick="exportData()">
+                <i class="fas fa-download"></i> Verileri Dışa Aktar
+            </button>
+            <button class="btn btn-success" onclick="importData()">
+                <i class="fas fa-upload"></i> Verileri İçe Aktar
+            </button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="handleFileImport(event)">
+        </div>
+
+        <!-- Kullanıcı Yönetimi -->
+        <div class="admin-section">
+            <h2><i class="fas fa-users"></i> Kullanıcı Yönetimi</h2>
+            
+            <div class="form-group">
+                <label>Kullanıcı Ara:</label>
+                <input type="text" id="userSearch" placeholder="E-posta veya isim ile ara...">
+            </div>
+            
+            <div id="usersList">
+                <!-- Kullanıcılar buraya eklenecek -->
+            </div>
+        </div>
+
+        <!-- Kan Tahlili Yönetimi -->
+        <div class="admin-section">
+            <h2><i class="fas fa-file-medical"></i> Kan Tahlili Yönetimi</h2>
+            
+            <div class="form-group">
+                <label>AI Analiz Ayarları:</label>
+                <textarea id="aiSettings" placeholder="AI analiz parametreleri..."></textarea>
+            </div>
+            
+            <div id="bloodTestHistory">
+                <!-- Kan tahlili geçmişi buraya eklenecek -->
+            </div>
+        </div>
+
+        <!-- Hatırlatıcı Yönetimi -->
+        <div class="admin-section">
+            <h2><i class="fas fa-bell"></i> Hatırlatıcı Yönetimi</h2>
+            
+            <div class="form-group">
+                <label>Genel Hatırlatıcı Ekle:</label>
+                <input type="text" id="reminderText" placeholder="Hatırlatıcı metni...">
+            </div>
+            
+            <div class="form-group">
+                <label>Zaman:</label>
+                <input type="time" id="reminderTime">
+            </div>
+            
+            <button class="btn btn-primary" onclick="addGlobalReminder()">
+                <i class="fas fa-plus"></i> Hatırlatıcı Ekle
+            </button>
+            
+            <div id="remindersList">
+                <!-- Hatırlatıcılar buraya eklenecek -->
+            </div>
+        </div>
+
+        <!-- Soru Yönetimi -->
+        <div class="admin-section">
+            <h2><i class="fas fa-question-circle"></i> Soru Yönetimi</h2>
+            
+            <div class="form-group">
+                <label>Soru Ekle/Düzenle:</label>
+                <input type="text" id="questionText" placeholder="Soru metni...">
+            </div>
+            
+            <div class="form-group">
+                <label>Soru Tipi:</label>
+                <select id="questionType">
+                    <option value="bloodTest">Kan Testi</option>
+                    <option value="symptoms">Semptom</option>
+                    <option value="lifestyle">Yaşam Tarzı</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Seçenekler (JSON format):</label>
+                <textarea id="questionOptions" placeholder='[{"value": "option1", "label": "Seçenek 1", "score": 1}]'></textarea>
+            </div>
+            
+            <button class="btn btn-primary" onclick="addQuestion()">
+                <i class="fas fa-plus"></i> Soru Ekle
+            </button>
+            
+            <div id="questionsList">
+                <!-- Sorular buraya eklenecek -->
+            </div>
+        </div>
+
+        <!-- Vitamin Yönetimi -->
+        <div class="admin-section">
+            <h2><i class="fas fa-pills"></i> Vitamin Yönetimi</h2>
+            
+            <div class="form-group">
+                <label>Vitamin Ekle/Düzenle:</label>
+                <input type="text" id="vitaminName" placeholder="Vitamin adı...">
+            </div>
+            
+            <div class="form-group">
+                <label>Vitamin Tipi:</label>
+                <select id="vitaminType">
+                    <option value="vitamin">Vitamin</option>
+                    <option value="mineral">Mineral</option>
+                    <option value="omega">Omega-3</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Günlük Doz:</label>
+                <input type="text" id="vitaminDosage" placeholder="1000-2000 mg/gün">
+            </div>
+            
+            <div class="form-group">
+                <label>Faydalar (virgülle ayırın):</label>
+                <textarea id="vitaminBenefits" placeholder="Kalp sağlığını destekler, Bağışıklık sistemini güçlendirir"></textarea>
+            </div>
+            
+            <button class="btn btn-primary" onclick="addVitamin()">
+                <i class="fas fa-plus"></i> Vitamin Ekle
+            </button>
+            
+            <div id="vitaminsList">
+                <!-- Vitaminler buraya eklenecek -->
+            </div>
+        </div>
+
+        <!-- Semptom-Vitamin Eşleştirme -->
+        <div class="admin-section">
+            <h2><i class="fas fa-link"></i> Semptom-Vitamin Eşleştirme</h2>
+            
+            <div class="form-group">
+                <label>Semptom:</label>
+                <input type="text" id="symptomName" placeholder="kas_kramplari">
+            </div>
+            
+            <div class="form-group">
+                <label>İlgili Vitaminler (virgülle ayırın):</label>
+                <input type="text" id="relatedVitamins" placeholder="magnesium, potassium, calcium">
+            </div>
+            
+            <button class="btn btn-primary" onclick="addSymptomMapping()">
+                <i class="fas fa-plus"></i> Eşleştirme Ekle
+            </button>
+            
+            <div id="symptomMappingsList">
+                <!-- Eşleştirmeler buraya eklenecek -->
+            </div>
+        </div>
+
+        <!-- JSON Düzenleyici -->
+        <div class="admin-section">
+            <h2><i class="fas fa-code"></i> JSON Düzenleyici</h2>
+            <p>Gelişmiş kullanıcılar için ham veri düzenleme:</p>
+            <textarea id="jsonEditor" class="json-editor" placeholder="JSON verisi buraya yapıştırın..."></textarea>
+            <br><br>
+            <button class="btn btn-success" onclick="updateFromJSON()">
+                <i class="fas fa-save"></i> JSON'dan Güncelle
+            </button>
+            <button class="btn btn-primary" onclick="loadToJSON()">
+                <i class="fas fa-refresh"></i> JSON'a Yükle
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Veri yönetimi
+        let questionsData = [];
+        let vitaminsData = [];
+        let symptomMappings = {};
+        let usersData = {};
+        let bloodTestHistory = [];
+        let globalReminders = [];
+
+        // Sayfa yüklendiğinde verileri yükle
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            displayQuestions();
+            displayVitamins();
+            displaySymptomMappings();
+            displayUsers();
+            displayBloodTestHistory();
+            displayGlobalReminders();
+        });
+
+        // Veri yükleme
+        function loadData() {
+            // Kullanıcı verilerini yükle
+            usersData = JSON.parse(localStorage.getItem('vitamin_users') || '{}');
+            
+            // Kan tahlili geçmişini yükle
+            bloodTestHistory = JSON.parse(localStorage.getItem('blood_test_history') || '[]');
+            
+            // Global hatırlatıcıları yükle
+            globalReminders = JSON.parse(localStorage.getItem('global_reminders') || '[]');
+        }
+
+        // Kullanıcı yönetimi
+        function displayUsers() {
+            const container = document.getElementById('usersList');
+            if (!container) return;
+            
+            const users = Object.values(usersData);
+            container.innerHTML = users.map(user => `
+                <div class="question-item">
+                    <div>
+                        <h4>${user.name}</h4>
+                        <p>E-posta: ${user.email} | Kayıt: ${new Date(user.createdAt).toLocaleDateString()}</p>
+                        <p>Vitamin Programı: ${user.vitaminProgram?.length || 0} öğe | Kan Tahlili: ${user.bloodTestHistory?.length || 0} adet</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="viewUser('${user.email}')">Görüntüle</button>
+                        <button class="btn btn-danger" onclick="deleteUser('${user.email}')">Sil</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewUser(email) {
+            const user = usersData[email];
+            if (!user) return;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Kullanıcı Detayları: ${user.name}</h2>
+                        <span class="close" onclick="this.closest('.modal').remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <h3>Genel Bilgiler</h3>
+                        <p><strong>E-posta:</strong> ${user.email}</p>
+                        <p><strong>Kayıt Tarihi:</strong> ${new Date(user.createdAt).toLocaleString()}</p>
+                        
+                        <h3>Vitamin Programı (${user.vitaminProgram?.length || 0})</h3>
+                        <div class="vitamin-program">
+                            ${(user.vitaminProgram || []).map(v => `
+                                <div class="vitamin-item">
+                                    <strong>${v.vitamin}</strong> - ${v.dosage} - ${v.frequency || 'Günlük'}
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <h3>Kan Tahlili Geçmişi (${user.bloodTestHistory?.length || 0})</h3>
+                        <div class="blood-test-history">
+                            ${(user.bloodTestHistory || []).map(test => `
+                                <div class="blood-test-item">
+                                    <strong>${test.fileName}</strong> - ${new Date(test.uploadDate).toLocaleDateString()}
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <h3>Hatırlatıcılar (${user.reminders?.length || 0})</h3>
+                        <div class="reminders">
+                            ${(user.reminders || []).map(reminder => `
+                                <div class="reminder-item">
+                                    <strong>${reminder.vitamin}</strong> - ${reminder.dosage} - ${reminder.time}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function deleteUser(email) {
+            if (confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')) {
+                delete usersData[email];
+                localStorage.setItem('vitamin_users', JSON.stringify(usersData));
+                displayUsers();
+            }
+        }
+
+        // Kan tahlili yönetimi
+        function displayBloodTestHistory() {
+            const container = document.getElementById('bloodTestHistory');
+            if (!container) return;
+            
+            container.innerHTML = bloodTestHistory.map(test => `
+                <div class="question-item">
+                    <div>
+                        <h4>${test.fileName}</h4>
+                        <p>Kullanıcı: ${test.userEmail} | Tarih: ${new Date(test.uploadDate).toLocaleString()}</p>
+                        <p>Sonuçlar: ${Object.keys(test.results || {}).length} test</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="viewBloodTest('${test.id}')">Görüntüle</button>
+                        <button class="btn btn-danger" onclick="deleteBloodTest('${test.id}')">Sil</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewBloodTest(testId) {
+            const test = bloodTestHistory.find(t => t.id === testId);
+            if (!test) return;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Kan Tahlili Detayları</h2>
+                        <span class="close" onclick="this.closest('.modal').remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <h3>Dosya: ${test.fileName}</h3>
+                        <p><strong>Kullanıcı:</strong> ${test.userEmail}</p>
+                        <p><strong>Tarih:</strong> ${new Date(test.uploadDate).toLocaleString()}</p>
+                        
+                        <h3>Sonuçlar</h3>
+                        <div class="blood-test-results">
+                            ${Object.entries(test.results || {}).map(([testName, data]) => `
+                                <div class="blood-test-item">
+                                    <div class="test-name">${testName}</div>
+                                    <div class="test-value">${data.value} ${data.unit}</div>
+                                    <div class="test-status ${data.status}">${data.status}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <h3>Öneriler</h3>
+                        <div class="recommendations">
+                            ${(test.recommendations || []).map(rec => `
+                                <div class="recommendation-item">
+                                    <strong>${rec.vitamin}</strong>: ${rec.dosage} - ${rec.reason}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function deleteBloodTest(testId) {
+            if (confirm('Bu kan tahlili kaydını silmek istediğinizden emin misiniz?')) {
+                bloodTestHistory = bloodTestHistory.filter(t => t.id !== testId);
+                localStorage.setItem('blood_test_history', JSON.stringify(bloodTestHistory));
+                displayBloodTestHistory();
+            }
+        }
+
+        // Global hatırlatıcı yönetimi
+        function displayGlobalReminders() {
+            const container = document.getElementById('remindersList');
+            if (!container) return;
+            
+            container.innerHTML = globalReminders.map(reminder => `
+                <div class="question-item">
+                    <div>
+                        <h4>${reminder.text}</h4>
+                        <p>Zaman: ${reminder.time} | Aktif: ${reminder.active ? 'Evet' : 'Hayır'}</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="editReminder('${reminder.id}')">Düzenle</button>
+                        <button class="btn btn-danger" onclick="deleteReminder('${reminder.id}')">Sil</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addGlobalReminder() {
+            const text = document.getElementById('reminderText').value;
+            const time = document.getElementById('reminderTime').value;
+            
+            if (!text || !time) {
+                alert('Lütfen tüm alanları doldurun');
+                return;
+            }
+            
+            const reminder = {
+                id: Date.now().toString(),
+                text,
+                time,
+                active: true,
+                createdAt: new Date().toISOString()
+            };
+            
+            globalReminders.push(reminder);
+            localStorage.setItem('global_reminders', JSON.stringify(globalReminders));
+            displayGlobalReminders();
+            
+            // Formu temizle
+            document.getElementById('reminderText').value = '';
+            document.getElementById('reminderTime').value = '';
+        }
+
+        function editReminder(reminderId) {
+            const reminder = globalReminders.find(r => r.id === reminderId);
+            if (!reminder) return;
+            
+            const newText = prompt('Hatırlatıcı metni:', reminder.text);
+            if (newText !== null) {
+                reminder.text = newText;
+                localStorage.setItem('global_reminders', JSON.stringify(globalReminders));
+                displayGlobalReminders();
+            }
+        }
+
+        function deleteReminder(reminderId) {
+            if (confirm('Bu hatırlatıcıyı silmek istediğinizden emin misiniz?')) {
+                globalReminders = globalReminders.filter(r => r.id !== reminderId);
+                localStorage.setItem('global_reminders', JSON.stringify(globalReminders));
+                displayGlobalReminders();
+            }
+        }
+
+        // Soru ekleme
+        function addQuestion() {
+            const text = document.getElementById('questionText').value;
+            const type = document.getElementById('questionType').value;
+            const optionsText = document.getElementById('questionOptions').value;
+            
+            if (!text || !optionsText) {
+                alert('Lütfen tüm alanları doldurun');
+                return;
+            }
+            
+            try {
+                const options = JSON.parse(optionsText);
+                const question = {
+                    id: 'custom_' + Date.now(),
+                    type: type,
+                    question: text,
+                    icon: 'fas fa-question',
+                    options: options
+                };
+                
+                questionsData.push(question);
+                displayQuestions();
+                clearQuestionForm();
+            } catch (e) {
+                alert('JSON formatı hatalı: ' + e.message);
+            }
+        }
+
+        // Vitamin ekleme
+        function addVitamin() {
+            const name = document.getElementById('vitaminName').value;
+            const type = document.getElementById('vitaminType').value;
+            const dosage = document.getElementById('vitaminDosage').value;
+            const benefitsText = document.getElementById('vitaminBenefits').value;
+            
+            if (!name || !dosage) {
+                alert('Lütfen gerekli alanları doldurun');
+                return;
+            }
+            
+            const benefits = benefitsText.split(',').map(b => b.trim());
+            
+            const vitamin = {
+                id: 'custom_' + Date.now(),
+                name: name,
+                type: type,
+                icon: 'fas fa-pills',
+                iconColor: '#667eea',
+                summary: 'Özel vitamin takviyesi',
+                details: {
+                    dailyDose: dosage,
+                    duration: 'Doktor önerisi ile',
+                    benefits: benefits,
+                    warnings: ['Doktor kontrolünde kullanın'],
+                    brands: ['Önerilen marka yok'],
+                    bloodTest: 'Kan testi gerekli',
+                    interactions: 'Bilinen etkileşim yok',
+                    bestTime: 'Yemekle birlikte',
+                    storage: 'Serin ve kuru yerde'
+                }
+            };
+            
+            vitaminsData.push(vitamin);
+            displayVitamins();
+            clearVitaminForm();
+        }
+
+        // Semptom eşleştirme ekleme
+        function addSymptomMapping() {
+            const symptom = document.getElementById('symptomName').value;
+            const vitaminsText = document.getElementById('relatedVitamins').value;
+            
+            if (!symptom || !vitaminsText) {
+                alert('Lütfen tüm alanları doldurun');
+                return;
+            }
+            
+            const vitamins = vitaminsText.split(',').map(v => v.trim());
+            symptomMappings[symptom] = vitamins;
+            displaySymptomMappings();
+            clearSymptomForm();
+        }
+
+        // Görüntüleme fonksiyonları
+        function displayQuestions() {
+            const container = document.getElementById('questionsList');
+            container.innerHTML = questionsData.map((q, index) => `
+                <div class="question-item">
+                    <div>
+                        <h4>${q.question}</h4>
+                        <p>Tip: ${q.type} | Seçenekler: ${q.options.length}</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="editQuestion(${index})">Düzenle</button>
+                        <button class="btn btn-danger" onclick="deleteQuestion(${index})">Sil</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayVitamins() {
+            const container = document.getElementById('vitaminsList');
+            container.innerHTML = vitaminsData.map((v, index) => `
+                <div class="vitamin-item">
+                    <div>
+                        <h4>${v.name}</h4>
+                        <p>Tip: ${v.type} | Doz: ${v.details.dailyDose}</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="editVitamin(${index})">Düzenle</button>
+                        <button class="btn btn-danger" onclick="deleteVitamin(${index})">Sil</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displaySymptomMappings() {
+            const container = document.getElementById('symptomMappingsList');
+            container.innerHTML = Object.entries(symptomMappings).map(([symptom, vitamins], index) => `
+                <div class="question-item">
+                    <div>
+                        <h4>${symptom}</h4>
+                        <p>Vitaminler: ${vitamins.join(', ')}</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn btn-danger" onclick="deleteSymptomMapping('${symptom}')">Sil</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Form temizleme
+        function clearQuestionForm() {
+            document.getElementById('questionText').value = '';
+            document.getElementById('questionOptions').value = '';
+        }
+
+        function clearVitaminForm() {
+            document.getElementById('vitaminName').value = '';
+            document.getElementById('vitaminDosage').value = '';
+            document.getElementById('vitaminBenefits').value = '';
+        }
+
+        function clearSymptomForm() {
+            document.getElementById('symptomName').value = '';
+            document.getElementById('relatedVitamins').value = '';
+        }
+
+        // Düzenleme/Silme fonksiyonları
+        function editQuestion(index) {
+            const question = questionsData[index];
+            document.getElementById('questionText').value = question.question;
+            document.getElementById('questionType').value = question.type;
+            document.getElementById('questionOptions').value = JSON.stringify(question.options, null, 2);
+            // Düzenleme moduna geç
+        }
+
+        function deleteQuestion(index) {
+            if (confirm('Bu soruyu silmek istediğinizden emin misiniz?')) {
+                questionsData.splice(index, 1);
+                displayQuestions();
+            }
+        }
+
+        function editVitamin(index) {
+            const vitamin = vitaminsData[index];
+            document.getElementById('vitaminName').value = vitamin.name;
+            document.getElementById('vitaminType').value = vitamin.type;
+            document.getElementById('vitaminDosage').value = vitamin.details.dailyDose;
+            document.getElementById('vitaminBenefits').value = vitamin.details.benefits.join(', ');
+            // Düzenleme moduna geç
+        }
+
+        function deleteVitamin(index) {
+            if (confirm('Bu vitamini silmek istediğinizden emin misiniz?')) {
+                vitaminsData.splice(index, 1);
+                displayVitamins();
+            }
+        }
+
+        function deleteSymptomMapping(symptom) {
+            if (confirm('Bu eşleştirmeyi silmek istediğinizden emin misiniz?')) {
+                delete symptomMappings[symptom];
+                displaySymptomMappings();
+            }
+        }
+
+        // JSON işlemleri
+        function loadToJSON() {
+            const data = {
+                questions: questionsData,
+                vitamins: vitaminsData,
+                symptomMappings: symptomMappings
+            };
+            document.getElementById('jsonEditor').value = JSON.stringify(data, null, 2);
+        }
+
+        function updateFromJSON() {
+            try {
+                const data = JSON.parse(document.getElementById('jsonEditor').value);
+                if (data.questions) questionsData = data.questions;
+                if (data.vitamins) vitaminsData = data.vitamins;
+                if (data.symptomMappings) symptomMappings = data.symptomMappings;
+                
+                displayQuestions();
+                displayVitamins();
+                displaySymptomMappings();
+                alert('Veriler güncellendi!');
+            } catch (e) {
+                alert('JSON formatı hatalı: ' + e.message);
+            }
+        }
+
+        // Dışa/İçe aktarma
+        function exportData() {
+            const data = {
+                questions: questionsData,
+                vitamins: vitaminsData,
+                symptomMappings: symptomMappings
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'vitamin_data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData() {
+            document.getElementById('importFile').click();
+        }
+
+        function handleFileImport(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.questions) questionsData = data.questions;
+                        if (data.vitamins) vitaminsData = data.vitamins;
+                        if (data.symptomMappings) symptomMappings = data.symptomMappings;
+                        
+                        displayQuestions();
+                        displayVitamins();
+                        displaySymptomMappings();
+                        alert('Veriler başarıyla yüklendi!');
+                    } catch (err) {
+                        alert('Dosya formatı hatalı: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+    </script>
+</body>
+</html>
